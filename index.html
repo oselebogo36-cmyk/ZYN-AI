@@ -1,34 +1,71 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>ZYN AI</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body {
-      background: #080d1b;
-      color: white;
-      font-family: Arial;
-      text-align: center;
-      padding: 30px;
-    }
-    h1 {
-      color: #00eaff;
-      font-size: 45px;
-    }
-    button {
-      background: #00eaff;
-      border: none;
-      padding: 15px 30px;
-      border-radius: 30px;
-      font-size: 18px;
-    }
-  </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZYN AI</title>
+<style>
+body {
+  background:#080d1b;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:25px;
+}
+h1 {
+  color:#00eaff;
+  font-size:55px;
+}
+button {
+  background:#00eaff;
+  border:0;
+  border-radius:30px;
+  padding:16px 25px;
+  margin:10px;
+  font-size:17px;
+}
+#output {
+  margin-top:25px;
+  color:#00eaff;
+}
+</style>
 </head>
 <body>
-  <h1>ZYN</h1>
-  <p>Your personal AI assistant</p>
-  <button onclick="alert('Hello! I am ZYN.')">
-    Activate ZYN
-  </button>
+
+<h1>ZYN</h1>
+<p>Your personal AI assistant</p>
+
+<button onclick="listen()">🎤 Talk to ZYN</button>
+
+<p id="output">Ready when you are.</p>
+
+<script>
+function listen() {
+ const Speech = window.SpeechRecognition ||
+                window.webkitSpeechRecognition;
+
+ if (!Speech) {
+   document.getElementById("output").innerText =
+   "Voice recognition is not supported in this browser.";
+   return;
+ }
+
+ const recognition = new Speech();
+ recognition.lang = "en-ZA";
+ recognition.start();
+
+ recognition.onresult = function(event) {
+   const words = event.results[0][0].transcript;
+   document.getElementById("output").innerText =
+   "You said: " + words;
+
+   const voice = new SpeechSynthesisUtterance(
+     "Hello. I heard you say " + words
+   );
+   voice.lang = "en-ZA";
+   speechSynthesis.speak(voice);
+ };
+}
+</script>
+
 </body>
 </html>
