@@ -1,31 +1,32 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZYN AI</title>
 <style>
 body {
-  background: #080d18;
-  color: #00eaff;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 30px;
+  background:#080d18;
+  color:#00eaff;
+  font-family:Arial;
+  text-align:center;
+  padding:35px 15px;
 }
-h1 {
-  font-size: 45px;
-  letter-spacing: 8px;
+h1 {font-size:50px;letter-spacing:10px}
+#mic {
+  width:110px;height:110px;
+  border-radius:50%;
+  border:2px solid #00eaff;
+  background:#102238;
+  color:#00eaff;
+  font-size:40px;
+  margin:30px;
 }
-#status {
-  color: white;
-}
-button {
-  background: #00eaff;
-  color: #080d18;
-  border: none;
-  padding: 15px 30px;
-  border-radius: 30px;
-  font-size: 18px;
+#status,#reply {color:white}
+input {
+  padding:12px;width:80%;
+  border-radius:10px;
 }
 </style>
 </head>
@@ -33,6 +34,61 @@ button {
 <h1>ZYN</h1>
 <p>Your personal AI assistant</p>
 <p id="status">Systems ready</p>
-<button onclick="alert('ZYN is ready!')">ACTIVATE ZYN</button>
+
+<button id="mic" onclick="listen()">🎙️</button>
+<p>Tap the microphone and speak</p>
+
+<p id="reply">Awaiting your command...</p>
+
+<script>
+const statusText = document.getElementById("status");
+const reply = document.getElementById("reply");
+
+function speak(text) {
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "en-US";
+  speechSynthesis.speak(voice);
+}
+
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    statusText.textContent =
+      "Speech recognition unavailable. Try Chrome.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+
+  statusText.textContent = "Listening...";
+
+  recognition.onresult = async (event) => {
+    const command =
+      event.results[0][0].transcript;
+
+    reply.textContent = "You said: " + command;
+    statusText.textContent = "You spoke!";
+
+    speak("I heard you say " + command);
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "Microphone error. Try again.";
+  };
+
+  recognition.onend = () => {
+    if (statusText.textContent === "Listening...") {
+      statusText.textContent = "Systems ready";
+    }
+  };
+
+  recognition.start();
+}
+</script>
 </body>
 </html>
